@@ -5,44 +5,169 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Khầy Vũ Thương - Radar Rọi Tương Lai</title>
     
-    <!-- Nhúng thư viện PyScript để chạy Python trên Safari -->
     <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css" />
     <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
 
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0f172a; color: #e2e8f0; padding: 20px; line-height: 1.6; }
-        .container { max-width: 600px; margin: auto; background: #1e293b; padding: 20px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border: 1px solid #334155; }
-        h1 { color: #38bdf8; text-align: center; font-size: 1.5rem; text-transform: uppercase; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0;
+            min-height: 100vh;
+            background-color: #0f172a; 
+            background-image: url('image_0.png'); /* Cần file hình ảnh này trong cùng thư mục */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #e2e8f0; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Lớp phủ làm mờ và tối nền */
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.6); /* Làm tối nhẹ nền */
+            backdrop-filter: blur(10px); /* Làm mờ nền Lạc Thư */
+            z-index: -1; /* Đặt phía sau nội dung */
+        }
+
+        .container { 
+            max-width: 600px; 
+            width: 100%;
+            background: rgba(30, 41, 59, 0.6); /* Glassmorphism background */
+            backdrop-filter: blur(15px); /* Làm mờ thêm bên trong container */
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            box-sizing: border-box;
+        }
+
+        h1 { 
+            color: #38bdf8; 
+            text-align: center; 
+            font-size: 1.8rem; 
+            text-transform: uppercase; 
+            margin-top: 0;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            text-align:center; 
+            color:#818cf8; 
+            font-size:0.9rem;
+            margin-bottom: 25px;
+        }
+
         .input-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; color: #94a3b8; }
-        input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box; }
-        button { width: 100%; padding: 12px; border: none; border-radius: 8px; background: linear-gradient(90deg, #38bdf8, #818cf8); color: white; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; }
-        button:hover { opacity: 0.9; transform: scale(0.98); }
-        #output { margin-top: 20px; white-space: pre-wrap; font-family: 'Courier New', Courier, monospace; background: #020617; padding: 15px; border-radius: 8px; border-left: 4px solid #38bdf8; font-size: 0.9rem; }
-        .footer { text-align: center; margin-top: 20px; font-size: 0.8rem; color: #64748b; }
+        label { display: block; margin-bottom: 5px; color: #94a3b8; font-size: 0.9rem; }
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            border-radius: 10px; 
+            border: 1px solid rgba(255, 255, 255, 0.2); 
+            background: rgba(15, 23, 42, 0.7); 
+            color: white; 
+            box-sizing: border-box; 
+            font-size: 1rem;
+        }
+        input:focus {
+            border-color: #38bdf8;
+            outline: none;
+        }
+
+        button { 
+            width: 100%; 
+            padding: 15px; 
+            border: none; 
+            border-radius: 10px; 
+            background: linear-gradient(90deg, #38bdf8, #818cf8); 
+            color: white; 
+            font-weight: bold; 
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            cursor: pointer; 
+            margin-top: 15px; 
+            transition: all 0.3s; 
+            box-shadow: 0 5px 15px rgba(56, 189, 248, 0.3);
+        }
+        button:hover { 
+            opacity: 0.95; 
+            transform: scale(0.98); 
+            box-shadow: 0 8px 20px rgba(129, 140, 248, 0.4);
+        }
+
+        #output { 
+            margin-top: 25px; 
+            white-space: pre-wrap; 
+            font-family: 'Courier New', Courier, monospace; 
+            background: rgba(2, 6, 23, 0.8); 
+            color: #bef264;
+            padding: 20px; 
+            border-radius: 12px; 
+            border-left: 5px solid #38bdf8; 
+            font-size: 0.9rem; 
+            line-height: 1.5;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .footer { 
+            text-align: center; 
+            margin-top: 30px; 
+            font-size: 0.85rem; 
+            color: #64748b; 
+        }
+
+        /* Biểu tượng mờ trong nền container */
+        .decor {
+            position: absolute;
+            font-size: 8rem;
+            color: rgba(255, 255, 255, 0.03);
+            z-index: -1;
+            pointer-events: none;
+        }
+        .decor-1 { top: -20px; left: -20px; }
+        .decor-2 { bottom: -20px; right: -20px; transform: rotate(180deg); }
     </style>
 </head>
 <body>
 
+<div class="background-overlay"></div>
+
 <div class="container">
+    <div class="decor decor-1">🌀</div>
+    <div class="decor decor-2">🌀</div>
+    
     <h1>🔮 Khầy Vũ Thương - Radar</h1>
-    <p style="text-align:center; color:#818cf8; font-size:0.8rem;">Hệ Thống Rọi Tương Lai Thái Ất Cơ Vi</p>
+    <p class="subtitle">Hệ Thống Rọi Tương Lai Thái Ất Cơ Vi Toàn Diện</p>
     
     <div class="input-group">
-        <label>Chọn Ngày (Tháng/Ngày/Năm)</label>
+        <label>📅 Chọn Ngày Soi Chiếu (Tháng/Ngày/Năm)</label>
         <input type="date" id="date_input">
     </div>
     
     <div class="input-group">
-        <label>Chọn Giờ (0-23)</label>
+        <label>⏳ Chọn Giờ (0-23)</label>
         <input type="number" id="hour_input" min="0" max="23" value="12">
     </div>
 
-    <button id="run_button" py-click="main">🚀 KHỞI ĐỘNG RADAR</button>
+    <button id="run_button" py-click="main">🚀 KHỞI ĐỘNG RADAR RỌI THIÊN CƠ</button>
 
-    <div id="output">Kết quả sẽ hiển thị tại đây khi Khầy bấm nút...</div>
+    <div id="output">
+KẾT QUẢ SẼ HIỂN THỊ TẠI ĐÂY...
+Bấm nút bên trên để Khầy Vũ Thương soi thiên cơ biến.
+    </div>
 
-    <div class="footer">Duy trì bởi Khầy Vũ Thương © 2026</div>
+    <div class="footer">Duy trì và rọi chiếu bởi Khầy Vũ Thương © 2026</div>
 </div>
 
 <script type="py">
@@ -53,6 +178,7 @@ def tinh_4_cuc_thai_at(nam, thang, ngay, gio):
     # Logic tính toán Tuế - Nguyệt - Nhật - Thời
     tich_so_nam = 10155509 + (nam - 1592)
     tue_cuc = (tich_so_nam % 3600) % 72 or 72
+    
     tich_so_thang = (tich_so_nam - 1) * 12 + (thang + 2)
     nguyet_cuc = (tich_so_thang % 3600) % 72 or 72
     
@@ -64,51 +190,151 @@ def tinh_4_cuc_thai_at(nam, thang, ngay, gio):
     
     ngay_target = datetime.date(nam, thang, ngay)
     ngay_giap_ty = datetime.date(2024, 3, 1)
+    # Tính N (Chỉ số ngày)
     N = ((ngay_target - ngay_giap_ty).days % 60 % 30) + 1
+    # Tính K (Chỉ số canh giờ)
     K = ((gio + 1) % 24) // 2 + 1
+    # Tính Thời cục
     thoi_cuc = ((N - 1) * 12 + K) % 72 or 72
+    # Xác định loại độn của Thời Cục dựa trên tiết khí
     loai_don_thoi = "am" if 172 <= ngay_target.timetuple().tm_yday <= 355 else "duong"
     
     return {
-        "🌍 TUẾ KẾ (VẬN NĂM)": (tue_cuc, "duong"),
+        "🌍 TUẾ KẾ (VẬN NĂM)": (tue_cuc, "duong"),      # Tuế, Nguyệt, Nhật mặc định Dương
         "🌙 NGUYỆT KẾ (VẬN THÁNG)": (nguyet_cuc, "duong"),
         "☀️ NHẬT KẾ (VẬN NGÀY)": (nhat_cuc, "duong"),
         "⏳ THỜI KẾ (VẬN GIỜ)": (thoi_cuc, loai_don_thoi)
     }
 
-def lap_sa_ban(ten_cuc, cuc_so, loai_don):
-    cung_hanh = {1:("Càn","Kim"), 6:("Đoài","Kim"), 4:("Chấn","Mộc"), 9:("Tốn","Mộc"), 8:("Khảm","Thủy"), 2:("Ly","Hỏa"), 3:("Cấn","Thổ"), 7:("Khôn","Thổ"), 5:("Trung Cung","Thổ")}
+def lap_sa_ban_day_du(ten_cuc, cuc_so, loai_don):
+    # Mapping Ngũ Hành Cung
+    cung_hanh = {
+        1: ("Càn", "Kim"), 6: ("Đoài", "Kim"),
+        4: ("Chấn", "Mộc"), 9: ("Tốn", "Mộc"),
+        8: ("Khảm", "Thủy"), 2: ("Ly", "Hỏa"),
+        3: ("Cấn", "Thổ"), 7: ("Khôn", "Thổ"), 5: ("Trung Cung", "Thổ")
+    }
+
+    # Định nghĩa Cung thông tin
+    def get_cung_info(num):
+        info = cung_hanh.get(num, ("Không xác định", "Vô hành"))
+        return f"Cung {num} - {info[0]} ({info[1]})"
+
+    # Định vị Thái Ất
     duong_palaces = [1, 2, 3, 4, 6, 7, 8, 9]
-    thai_at = duong_palaces[((cuc_so - 1) % 24) // 3]
+    round_cuc = (cuc_so - 1) % 24
+    idx_TA = round_cuc // 3
+    thai_at = duong_palaces[idx_TA]
     
-    # Rút gọn logic hiển thị
-    res = f"📜 [{ten_cuc}]\n"
-    res += f" ├ Cục: {cuc_so} | {loai_don.upper()}\n"
-    res += f" ├ Thái Ất (Mộc): Cung {thai_at} ({cung_hanh[thai_at][0]})\n"
-    res += f" └ Trực Phù (Hỏa) | Đại Du (Kim)\n"
+    # Quỹ đạo Văn Xương & Kế Thần (chọn Dương/Âm tùy thuộc loại Độn)
+    quy_dao_vx_duong = {1:"Thân", 2:"Dậu", 3:"Tuất", 4:"Càn", 5:"Càn", 6:"Hợi", 7:"Tý", 8:"Sửu", 9:"Cấn", 10:"Dần", 11:"Mão", 12:"Thìn", 13:"Tốn", 14:"Tỵ", 15:"Ngọ", 16:"Mùi", 17:"Khôn", 0:"Khôn"}
+    quy_dao_vx_am = {1:"Dần", 2:"Mão", 3:"Thìn", 4:"Tốn", 5:"Tốn", 6:"Tỵ", 7:"Ngọ", 8:"Mùi", 9:"Khôn", 10:"Thân", 11:"Dậu", 12:"Tuất", 13:"Càn", 14:"Hợi", 15:"Tý", 16:"Sửu", 17:"Cấn", 0:"Cấn"}
+    quy_dao_kt_duong = {1:"Dần", 2:"Sửu", 3:"Tý", 4:"Hợi", 5:"Tuất", 6:"Dậu", 7:"Thân", 8:"Mùi", 9:"Ngọ", 10:"Tỵ", 11:"Thìn", 0:"Mão"}
+    quy_dao_kt_am = {1:"Thân", 2:"Mùi", 3:"Ngọ", 4:"Tỵ", 5:"Thìn", 6:"Mão", 7:"Dần", 8:"Sửu", 9:"Tý", 10:"Hợi", 11:"Tuất", 0:"Dậu"}
+    
+    van_xuong = quy_dao_vx_duong[cuc_so % 18] if loai_don == "duong" else quy_dao_vx_am[cuc_so % 18]
+    ke_than = quy_dao_kt_duong[cuc_so % 12] if loai_don == "duong" else quy_dao_kt_am[cuc_so % 12]
+    
+    # Định vị Thủy Kích
+    thap_luc_than = ["Càn", "Hợi", "Tý", "Sửu", "Cấn", "Dần", "Mão", "Thìn", "Tốn", "Tỵ", "Ngọ", "Mùi", "Khôn", "Thân", "Dậu", "Tuất"]
+    thuy_kich = thap_luc_than[(4 + (thap_luc_than.index(van_xuong) - thap_luc_than.index(ke_than))) % 16]
+    
+    than_info = {
+        "Tuất": (1, "1st"), "Càn": (1, "2nd"), "Hợi": (1, "3rd"), "Sửu": (3, "1st"), "Cấn": (3, "2nd"), "Dần": (3, "3rd"),
+        "Thìn": (9, "1st"), "Tốn": (9, "2nd"), "Tỵ": (9, "3rd"), "Mùi": (7, "1st"), "Khôn": (7, "2nd"), "Thân": (7, "3rd"),
+        "Tý": (8, "2nd"), "Mão": (4, "2nd"), "Ngọ": (2, "2nd"), "Dậu": (6, "2nd")
+    }
+    
+    lac_thu = [1, 8, 3, 4, 9, 2, 7, 6]
+    map_cung_to_idx = {1:0, 8:1, 3:2, 4:3, 9:4, 2:5, 7:6, 6:7}
+
+    def dem_quan(start_than, ta_palace):
+        cung_start, loai_than_giap = than_info[start_than]
+        if cung_start == ta_palace: return cung_start
+        idx = map_cung_to_idx[cung_start]
+        ta_idx = map_cung_to_idx[ta_palace]
+        total = 0
+        if loai_than_giap in ["1st", "3rd"]:
+            total += 1 
+            if loai_than_giap == "1st": total += lac_thu[idx] 
+        else: total += lac_thu[idx] 
+        idx = (idx + 1) % 8
+        while idx != ta_idx:
+            total += lac_thu[idx]
+            idx = (idx + 1) % 8
+        return total
+
+    # Đếm quân để tính Toán số
+    toan_chu = dem_quan(van_xuong, thai_at)
+    toan_khach = dem_quan(thuy_kich, thai_at)
+
+    # Tính toán Tướng và Tham Tướng bằng Modulo
+    def tinh_tuong(toan):
+        dai = toan % 10
+        if dai == 0: dai = 1
+        tham = (dai * 3) % 10
+        if tham == 0: tham = 1
+        return dai, tham
+
+    # Tính toán đầy đủ cả 4 vị tướng
+    chu_dai, chu_tham = tinh_tuong(toan_chu)
+    khach_dai, khach_tham = tinh_tuong(toan_khach)
+
+    # Phán xử án Trạng thái của Tướng
+    def phan_xu_an(tuong, ta, tk_cung):
+        if tuong == 5: return "☠️ ĐỖ (Chết đứng)"
+        if tuong == ta: return "⛓️ TÙ (Kìm kẹp)"
+        if tuong == tk_cung: return "🗡️ YỂM (Sát cục)"
+        cung_doi = {1:9, 9:1, 2:8, 8:2, 3:7, 7:3, 4:6, 6:4}
+        if tuong == cung_doi.get(ta, -1): return "↔️ CÁCH (Ly tán)"
+        return "🔥 PHÁT (Thắng thế)"
+
+    cung_TK = than_info[thuy_kich][0]
+    
+    # Bắt đầu xây dựng chuỗi kết quả hiển thị đầy đủ
+    res = f"\n📜 [{ten_cuc}]\n"
+    res += f" ├─ Cục: {cuc_so} | Hệ: {'DƯƠNG ĐỘN' if loai_don == 'duong' else 'ÂM ĐỘN'}\n"
+    res += f" ├─ TỌA ĐỘ TINH TÚ:\n"
+    res += f" │  ├─ ⭐ Thái Ất (Mộc): {get_cung_info(thai_at)}\n"
+    res += f" │  ├─ 👁️ Văn Xương (Thổ): {van_xuong} (Thuộc {get_cung_info(than_info[van_xuong][0])})\n"
+    res += f" │  └─ 🌊 Thủy Kích (Hỏa): {thuy_kich} (Thuộc {get_cung_info(than_info[thuy_kich][0])})\n"
+    res += f" ├─ THÔNG TIN BỔ TRỢ: Trực Phù (Hỏa) | Đại Du Thái Ất (Kim)\n"
+    res += f" ├─ TOÁN SỐ: 🔴 Chủ ({toan_chu}) | 🟢 Khách ({toan_khach})\n"
+    res += f" ├─ 🔴 QUÂN LỰC BÊN CHỦ (Bán):\n"
+    res += f" │  ├─ Đại Tướng (Thủy) - {get_cung_info(chu_dai)}: {phan_xu_an(chu_dai, thai_at, cung_TK)}\n"
+    res += f" │  └─ Tham Tướng (Mộc) - {get_cung_info(chu_tham)}: {phan_xu_an(chu_tham, thai_at, cung_TK)}\n"
+    res += f" └─ 🟢 QUÂN LỰC BÊN KHÁCH (Mua):\n"
+    res += f"    ├─ Đại Tướng (Kim) - {get_cung_info(khach_dai)}: {phan_xu_an(khach_dai, thai_at, cung_TK)}\n"
+    res += f"    └─ Tham Tướng (Thủy) - {get_cung_info(khach_tham)}: {phan_xu_an(khach_tham, thai_at, cung_TK)}\n"
+    res += "-" * 60 + "\n"
     return res
 
 def main(event):
+    # Lấy đầu vào ngày tháng
     date_str = document.querySelector("#date_input").value
     if not date_str:
-        document.querySelector("#output").innerText = "⚠️ Khầy chưa chọn ngày kìa!"
+        document.querySelector("#output").innerText = "⚠️ Khầy Vũ Thương cảnh báo: Chưa chọn ngày soi chiếu kìa!"
         return
         
     date_obj = datetime.datetime.strptime(date_str, "%Y-%m-%d")
     gio = int(document.querySelector("#hour_input").value)
     
+    # Tính toán 4 cục
     cac_cuc = tinh_4_cuc_thai_at(date_obj.year, date_obj.month, date_obj.day, gio)
     
-    final_text = f"🌀 RADAR ĐÃ QUÉT XONG CƠ VI 🌀\n"
-    final_text += f"Thời điểm: {gio}H ngày {date_obj.strftime('%d/%m/%Y')}\n"
-    final_text += "="*35 + "\n"
+    # Bắt đầu rọi thiên cơ
+    final_text = f"🌀 RADAR KHẦY VŨ THƯƠNG ĐÃ QUÉT XONG CƠ VI 🌀\n"
+    final_text += f"Thời điểm SOI CHIẾU: Giờ {gio} | Ngày {date_obj.strftime('%d/%m/%Y')}\n"
+    final_text += "="*38 + "\n"
     
     for ten, (so, don) in cac_cuc.items():
-        final_text += lap_sa_ban(ten, so, don) + "\n"
+        # Gọi logic lập sa bàn đầy đủ mới được khôi phục
+        final_text += lap_sa_ban_day_du(ten, so, don) + "\n"
         
+    # Hiển thị kết quả ra màn hình
     document.querySelector("#output").innerText = final_text
 
-# Set ngày mặc định cho input
+# Set ngày mặc định cho input là hôm nay
 today = datetime.date.today().strftime("%Y-%m-%d")
 document.querySelector("#date_input").value = today
 </script>
