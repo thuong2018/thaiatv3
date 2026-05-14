@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khầy Vũ Thương - Radar Rọi Tương Lai</title>
+    
+    <!-- Nhúng thư viện PyScript để chạy Python trên Safari -->
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css" />
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0f172a; color: #e2e8f0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 600px; margin: auto; background: #1e293b; padding: 20px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border: 1px solid #334155; }
+        h1 { color: #38bdf8; text-align: center; font-size: 1.5rem; text-transform: uppercase; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #94a3b8; }
+        input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; border: none; border-radius: 8px; background: linear-gradient(90deg, #38bdf8, #818cf8); color: white; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        button:hover { opacity: 0.9; transform: scale(0.98); }
+        #output { margin-top: 20px; white-space: pre-wrap; font-family: 'Courier New', Courier, monospace; background: #020617; padding: 15px; border-radius: 8px; border-left: 4px solid #38bdf8; font-size: 0.9rem; }
+        .footer { text-align: center; margin-top: 20px; font-size: 0.8rem; color: #64748b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔮 Khầy Vũ Thương - Radar</h1>
+    <p style="text-align:center; color:#818cf8; font-size:0.8rem;">Hệ Thống Rọi Tương Lai Thái Ất Cơ Vi</p>
+    
+    <div class="input-group">
+        <label>Chọn Ngày (Tháng/Ngày/Năm)</label>
+        <input type="date" id="date_input">
+    </div>
+    
+    <div class="input-group">
+        <label>Chọn Giờ (0-23)</label>
+        <input type="number" id="hour_input" min="0" max="23" value="12">
+    </div>
+
+    <button id="run_button" py-click="main">🚀 KHỞI ĐỘNG RADAR</button>
+
+    <div id="output">Kết quả sẽ hiển thị tại đây khi Khầy bấm nút...</div>
+
+    <div class="footer">Duy trì bởi Khầy Vũ Thương © 2026</div>
+</div>
+
+<script type="py">
+import datetime
+from pyscript import display, document
+
+def tinh_4_cuc_thai_at(nam, thang, ngay, gio):
+    # Logic tính toán Tuế - Nguyệt - Nhật - Thời
+    tich_so_nam = 10155509 + (nam - 1592)
+    tue_cuc = (tich_so_nam % 3600) % 72 or 72
+    tich_so_thang = (tich_so_nam - 1) * 12 + (thang + 2)
+    nguyet_cuc = (tich_so_thang % 3600) % 72 or 72
+    
+    a = (14 - thang) // 12
+    y = nam + 4800 - a
+    m = thang + 12 * a - 3
+    jdn = ngay + (153 * m + 2) // 5 + 365 * y + y // 4 - y // 100 + y // 400 - 32045
+    nhat_cuc = (jdn + 50) % 72 or 72
+    
+    ngay_target = datetime.date(nam, thang, ngay)
+    ngay_giap_ty = datetime.date(2024, 3, 1)
+    N = ((ngay_target - ngay_giap_ty).days % 60 % 30) + 1
+    K = ((gio + 1) % 24) // 2 + 1
+    thoi_cuc = ((N - 1) * 12 + K) % 72 or 72
+    loai_don_thoi = "am" if 172 <= ngay_target.timetuple().tm_yday <= 355 else "duong"
+    
+    return {
+        "🌍 TUẾ KẾ (VẬN NĂM)": (tue_cuc, "duong"),
+        "🌙 NGUYỆT KẾ (VẬN THÁNG)": (nguyet_cuc, "duong"),
+        "☀️ NHẬT KẾ (VẬN NGÀY)": (nhat_cuc, "duong"),
+        "⏳ THỜI KẾ (VẬN GIỜ)": (thoi_cuc, loai_don_thoi)
+    }
+
+def lap_sa_ban(ten_cuc, cuc_so, loai_don):
+    cung_hanh = {1:("Càn","Kim"), 6:("Đoài","Kim"), 4:("Chấn","Mộc"), 9:("Tốn","Mộc"), 8:("Khảm","Thủy"), 2:("Ly","Hỏa"), 3:("Cấn","Thổ"), 7:("Khôn","Thổ"), 5:("Trung Cung","Thổ")}
+    duong_palaces = [1, 2, 3, 4, 6, 7, 8, 9]
+    thai_at = duong_palaces[((cuc_so - 1) % 24) // 3]
+    
+    # Rút gọn logic hiển thị
+    res = f"📜 [{ten_cuc}]\n"
+    res += f" ├ Cục: {cuc_so} | {loai_don.upper()}\n"
+    res += f" ├ Thái Ất (Mộc): Cung {thai_at} ({cung_hanh[thai_at][0]})\n"
+    res += f" └ Trực Phù (Hỏa) | Đại Du (Kim)\n"
+    return res
+
+def main(event):
+    date_str = document.querySelector("#date_input").value
+    if not date_str:
+        document.querySelector("#output").innerText = "⚠️ Khầy chưa chọn ngày kìa!"
+        return
+        
+    date_obj = datetime.datetime.strptime(date_str, "%Y-%m-%d")
+    gio = int(document.querySelector("#hour_input").value)
+    
+    cac_cuc = tinh_4_cuc_thai_at(date_obj.year, date_obj.month, date_obj.day, gio)
+    
+    final_text = f"🌀 RADAR ĐÃ QUÉT XONG CƠ VI 🌀\n"
+    final_text += f"Thời điểm: {gio}H ngày {date_obj.strftime('%d/%m/%Y')}\n"
+    final_text += "="*35 + "\n"
+    
+    for ten, (so, don) in cac_cuc.items():
+        final_text += lap_sa_ban(ten, so, don) + "\n"
+        
+    document.querySelector("#output").innerText = final_text
+
+# Set ngày mặc định cho input
+today = datetime.date.today().strftime("%Y-%m-%d")
+document.querySelector("#date_input").value = today
+</script>
+
+</body>
+</html>
